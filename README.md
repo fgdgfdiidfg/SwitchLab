@@ -24,4 +24,15 @@
 
 ## Проверка
 
-`python -m unittest -v` — тесты на отдельной базе в памяти. Проверка интерфейса запускается отдельно из корня проекта с установленными Playwright и Chromium (`python -m pip install playwright`, `python -m playwright install chromium`, `python browser_test.py`). Тест использует временную базу.
+`python -m unittest -v` — тесты на отдельной базе в памяти и во временном файле. Проверка интерфейса запускается отдельно из корня проекта с установленными Playwright и Chromium (`python -m pip install playwright`, `python -m playwright install chromium`, `python browser_test.py`). Тест использует временную базу.
+
+## Материалы для проверки
+
+- [Техническое задание и исходные данные](docs/requirements.md)
+- [Схема базы](docs/diagrams/ER.png) · [Архитектура](docs/diagrams/Architecture.png) · [Исходник draw.io, 5 страниц](docs/diagrams/SwitchLab.drawio)
+- [Вход](docs/diagrams/Login.png) · [Изменение товара](docs/diagrams/Update.png) · [Корзина](docs/diagrams/Cart.png)
+- [Скриншоты](docs/screens) · [Проверки](docs/tests.md)
+
+![Каталог SwitchLab](docs/screens/02-products.png)
+
+Дополнительно доступен оконный клиент. Запустите сервер командой `python app.py`, а во втором терминале выполните `python -m pip install PyQt5` и `python desktop.py`. Обе версии используют общее API. Снимки 01–10 относятся к оконной версии, 11–12 показывают просмотр данных при импорте. Для изменения товара в оконной версии выделите строку, нажмите «Загрузить строку», внесите изменения и сохраните. Для добавления откройте «Каталог» заново, заполните пустую форму и нажмите «Сохранить». В этой версии новый товар получает марку Kumo. В браузере доступны все марки и изменение количества в корзине.

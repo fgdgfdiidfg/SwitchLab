@@ -2,7 +2,7 @@ from playwright.sync_api import sync_playwright
 import os,sys
 import tempfile
 folder=tempfile.TemporaryDirectory()
-os.makedirs('docs/screens',exist_ok=True)
+os.makedirs('docs/browser',exist_ok=True)
 sys.path.insert(0,os.getcwd())
 import app,db,threading
 db.FILE=folder.name+'/browser.db'
@@ -23,7 +23,7 @@ with sync_playwright() as pw:
   fill('login',u);fill('password',pw or u+'123');click('Войти')
  def shot(s):
   p.wait_for_timeout(300)
-  p.screenshot(path='docs/screens/'+s+'.png')
+  p.screenshot(path='docs/browser/'+s+'.png')
  login('oleg','wrong');p.wait_for_selector('.error');shot('01-login')
  login('oleg');p.wait_for_selector('.card');shot('02-products')
  p.fill('.controls input','kumo')
