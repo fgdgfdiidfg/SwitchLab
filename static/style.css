@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+:root{--ink:#1b2231;--orange:#ff5935;--line:#dce0e4}
+body{margin:0;background:#f6f7f8;color:var(--ink);font:15px Arial,sans-serif}
+main,.bar{width:min(1140px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar,.row,nav,.controls,.step{display:flex;align-items:center;gap:12px}
+.bar,.row{justify-content:space-between}
+.bar{min-height:76px}.logo{font-size:25px;letter-spacing:-1px;font-weight:900}
+.logo b{background:var(--orange);color:white;padding:5px 9px;border-radius:9px;margin-right:8px;box-shadow:0 4px #bb3318}
+button,input,select{font:inherit;border-radius:9px;border:1px solid var(--line);padding:11px 15px;color:inherit;background:white}
+button{cursor:pointer;font-weight:600;transition:.15s}
+button:hover{border-color:var(--orange);color:#c53818}
+button:disabled{opacity:.5;cursor:default}
+button.dark,.active{background:var(--ink);color:white;border-color:var(--ink)}
+button.dark:hover,.primary{background:var(--orange);color:white;border-color:transparent}
+.primary:hover{background:#d83b19;color:white}
+nav button,.quiet{border:0;background:transparent}
+h1{font-size:36px;letter-spacing:-1.2px;margin:0}
+h2{margin:6px 0 10px;font-size:21px}
+small,.muted,label{color:#606b7a;font-size:14px}
+small{display:block;margin:5px 0}
+.title{margin:36px 0 24px}
+.controls{margin-bottom:22px;flex-wrap:wrap}
+.controls input{flex:1;min-width:145px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card,.panel,dialog{background:white;border:1px solid var(--line);border-radius:16px;padding:20px}
+.card{padding:10px;position:relative}
+.info{padding:9px}
+.art{border-radius:11px;overflow:hidden;position:relative}
+.art svg{display:block;width:100%}
+.tag{position:absolute;left:10px;top:10px;font:bold 11px monospace;background:#ffffffd9;padding:5px 8px;border-radius:5px}
+.price{font-size:21px;font-weight:700}
+.stock{color:#28725b;font-size:13px;margin:0 0 16px}
+.panel{margin-bottom:14px;padding:24px}
+.panel p{line-height:1.6}
+.badge{font-weight:bold;color:#234e46;background:#dff3e8;padding:7px 12px;border-radius:20px}
+[data-state="В сборке"]{background:#ffecd0;color:#81450d}
+[data-state="Отменён"]{background:#fee1dd;color:#9e2b17}
+.line{border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:17px}
+label{display:block;margin:15px 0 6px}
+form input,form select,form button{width:100%}
+form button{margin-top:22px}
+.login{display:grid;grid-template-columns:1.25fr 1fr;max-width:940px;margin:7vh auto;background:white;border-radius:23px;overflow:hidden;border:1px solid var(--line)}
+.login form{padding:55px 46px}
+.hero{background:#202737;color:#fff;padding:40px;overflow:hidden}
+.hero p{font:bold 13px monospace;letter-spacing:2px;color:#ffa890;margin-bottom:27px}
+.hero svg{width:115%;margin-left:-7%;margin-top:18px}
+.hero h1{font-size:44px}
+dialog{width:min(425px,95%);padding:26px;color:inherit}
+dialog::backdrop{background:#0e172868}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:15px 22px;border-radius:10px;z-index:5}
+#toast:empty,.error:empty{display:none}
+.error{padding:12px;border-radius:8px;background:#ffebe6;color:#a83217}
+@media(max-width:930px){.grid{grid-template-columns:repeat(2,1fr)}.bar,.row,nav{flex-wrap:wrap}.bar{padding:18px 0}.login{display:block}.hero svg{display:none}.hero h1{font-size:30px}}
+@media(max-width:570px){.grid{grid-template-columns:1fr}.login form,.hero{padding:22px}nav{gap:0}button{padding:10px}.controls>*{width:100%}h1{font-size:28px}}

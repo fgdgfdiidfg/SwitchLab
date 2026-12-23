@@ -1,0 +1,5 @@
+order;date;login;status;products (sku|name|category|brand|price|qty)
+101;2026-12-17;oleg;Выдан;SW01|Peach Linear|Свитчи|Kumo|1290|2,KC01|Glacier PBT|Кейкапы|Forma|3590|1
+102;2026-12-18;anna;Выдан;SW02|Mint Tactile|Свитчи|Kumo|1450|1,TL01|Key Puller|Инструменты|Forma|490|1
+103;2026-12-20;oleg;В сборке;KC02|Sunset PBT|Кейкапы|Forma|3190|1,SW01|Peach Linear|Свитчи|Kumo|1290|1
+104;2026-12-21;anna;Новый;SW03|Night Silent|Свитчи|Mono|1690|2,KC03|Matcha PBT|Кейкапы|Mono|3890|1,TL02|Switch Opener|Инструменты|Kumo|790|1
