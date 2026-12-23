@@ -3,7 +3,7 @@ from contextlib import closing
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
-from db import connect, migrate, authenticate, ROOT
+from db import connect, migrate, authenticate, register, ROOT
 from shop import state, action
 
 sessions = {}
@@ -46,8 +46,12 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(data,dict):
                 raise TypeError
             with closing(connect()) as db, db:
-                if path=='login':
-                    uid = authenticate(db,data['login'],data['password'])
+                if path in ('login','register'):
+                    if path=='register':
+                        uid = register(db,data['login'],data['password'],data['confirm'])
+                        db.commit()
+                    else:
+                        uid = authenticate(db,data['login'],data['password'])
                     sessions.pop(sid,None)
                     sid = secrets.token_hex(24)
                     sessions[sid] = uid

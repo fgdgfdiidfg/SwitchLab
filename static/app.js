@@ -68,14 +68,32 @@ function art(id,cat){
     <path d="M182 80h70v-9m-70 32h70v9" fill="none" stroke="#43485a" stroke-width="6"/>`:key(125,52,top,base,'✚')
   return `<div class="art" style="background:${bg}"><svg viewBox="0 0 320 188"><g transform="rotate(-13 160 94)">${shape}</g></svg></div>`
 }
-function login(){
+function login(signup=false){
   $('header').innerHTML=`<div class="bar">${logo}<span>Магазин компонентов</span></div>`
   main.innerHTML=`<div class="login"><section class="hero"><p>SWITCHLAB / 01</p><h1>Собери клавиатуру<br>под себя.</h1>${art(1,2)}</section>
-    <form><h1>Вход</h1><p class="muted">Войдите, чтобы открыть каталог</p>
-    <label>Логин</label><input name="login" required autocomplete="username">
-    <label>Пароль</label><input name="password" type="password" required autocomplete="current-password">
-    <p class="error"></p><button class="dark">Войти</button></form></div>`
-  $('form').onsubmit=e=>{e.preventDefault();api('login',Object.fromEntries(new FormData(e.target)))}
+    <form><h1>${signup?'Регистрация':'Вход'}</h1>
+    <p class="muted">${signup?'Создайте аккаунт покупателя':'Войдите, чтобы открыть каталог'}</p>
+    <label for="user">Логин</label><input id="user" name="login" required autocomplete="username" maxlength="30">
+    ${signup?'<small>3–30 символов, без пробелов</small>':''}
+    <label for="pass">Пароль</label><input id="pass" name="password" type="password" required
+      autocomplete="${signup?'new-password':'current-password'}">
+    ${signup?`<small>От 8 до 128 символов</small>
+      <label for="repeat">Повторите пароль</label><input id="repeat" name="confirm" type="password" required autocomplete="new-password">`:''}
+    <p class="error" role="alert"></p><button class="dark" type="submit">${signup?'Создать аккаунт':'Войти'}</button>
+    <button class="quiet" type="button" onclick="login(${!signup})">${signup?'Вернуться ко входу':'Регистрация'}</button>
+    </form></div>`
+  $('form').onsubmit=async e=>{
+    e.preventDefault()
+    const form=e.target, btn=form.querySelector('[type=submit]')
+    const body=Object.fromEntries(new FormData(form))
+    if(signup && body.password!==body.confirm){
+      form.querySelector('.error').textContent='Пароли не совпадают'
+      return
+    }
+    btn.disabled=true
+    try{await api(signup?'register':'login',body)}
+    finally{btn.disabled=false}
+  }
 }
 function go(name){page=name;api('state')}
 function show(){
@@ -166,7 +184,7 @@ function update(id,status){
   if(confirm('Перевести заказ №'+id+' в статус «'+status+'»?'))api('status',{id,status})
 }
 function orders(){
-  main.innerHTML='<h1 class="title">Заказы</h1>'+data.orders.map(o=>`<section class="panel">
+  main.innerHTML='<h1 class="title">Заказы</h1>'+(data.orders.length?'':'<p>У вас пока нет заказов.</p>')+data.orders.map(o=>`<section class="panel">
     <div class="row line"><h2>№ ${o.id} · ${esc(o.login)}</h2><span class="muted">${o.created.slice(0,10)}</span><span class="badge" data-state="${o.status}">${o.status}</span></div>
     ${o.items.map(i=>`<p class="row">${esc(i.name)} × ${i.qty}<span>${money(i.price*i.qty)}</span></p>`).join('')}
     <div class="row"><b class="price">Итого · ${money(o.items.reduce((n,i)=>n+i.qty*i.price,0))}</b><div class="step">

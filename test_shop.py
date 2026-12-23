@@ -104,3 +104,26 @@ class ShopTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 shop.change_cart(self.c,uid,1,1)
         self.assertNotIn(1,[p['id'] for p in shop.state(self.c,4)['products']])
+
+    def test_register_rejects_bad_input(self):
+        for login,pw,repeat in [('ab','password','password'),('a b','password','password'),
+                                 ('name','short','short'),('name','password','different'),
+                                 ('ADMIN','password','password')]:
+            with self.assertRaises(ValueError):
+                db.register(self.c,login,pw,repeat)
+
+    def test_registered_account_persists(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder, patch.object(db,'FILE',folder+'/test.db'):
+            connection=db.connect()
+            db.migrate(connection)
+            uid=db.register(connection,'Покупатель_1','example123','example123')
+            connection.commit()
+            connection.close()
+            again=db.connect()
+            try:
+                db.migrate(again)
+                self.assertEqual(db.authenticate(again,'покупатель_1','example123'),uid)
+                self.assertEqual(shop.account(again,uid)['role'],'Покупатель')
+            finally:
+                again.close()

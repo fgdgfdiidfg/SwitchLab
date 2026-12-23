@@ -21,13 +21,15 @@
 
 Проверка test_http.py отдельно выполняет вход, проверяет запрет записи для покупателя, оформляет заказ и проверяет выход через API.
 ~~~
-test_purchase (test_http.HttpTest.test_purchase) ... 127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /login HTTP/1.1" 400 -
-127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /login HTTP/1.1" 200 -
-127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /save HTTP/1.1" 403 -
-127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /cart HTTP/1.1" 200 -
-127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /buy HTTP/1.1" 200 -
-127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /logout HTTP/1.1" 200 -
-127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /state HTTP/1.1" 401 -
+test_purchase (test_http.HttpTest.test_purchase) ... 127.0.0.1 - - [23/Dec/2026 16:49:30] "POST /login HTTP/1.1" 400 -
+127.0.0.1 - - [23/Dec/2026 16:49:30] "POST /register HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 16:49:30] "POST /logout HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 16:49:30] "POST /login HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 16:49:30] "POST /save HTTP/1.1" 403 -
+127.0.0.1 - - [23/Dec/2026 16:49:30] "POST /cart HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 16:49:30] "POST /buy HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 16:49:30] "POST /logout HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 16:49:30] "POST /state HTTP/1.1" 401 -
 ok
 test_admin_references (test_shop.ShopTests.test_admin_references) ... ok
 test_archive (test_shop.ShopTests.test_archive) ... ok
@@ -35,12 +37,14 @@ test_customer_cancel (test_shop.ShopTests.test_customer_cancel) ... ok
 test_login (test_shop.ShopTests.test_login) ... ok
 test_migration (test_shop.ShopTests.test_migration) ... ok
 test_order_cancel (test_shop.ShopTests.test_order_cancel) ... ok
+test_register_rejects_bad_input (test_shop.ShopTests.test_register_rejects_bad_input) ... ok
+test_registered_account_persists (test_shop.ShopTests.test_registered_account_persists) ... ok
 test_rights (test_shop.ShopTests.test_rights) ... ok
 test_rollback (test_shop.ShopTests.test_rollback) ... ok
 test_stock (test_shop.ShopTests.test_stock) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 2.373s
+Ran 12 tests in 4.986s
 
 OK
 ~~~
@@ -54,3 +58,5 @@ OK
 | Оформить заказ №106 и отменить под тем же покупателем | Статус изменился с «Новый» на «Отменён» (17–18) |
 
 Снимки сделаны в клиенте PyQt5. Для браузера предусмотрен отдельный сценарий browser_test.py.
+
+Регистрация (19–20). Проверены подтверждение пароля, занятый логин, роль покупателя, автоматический вход и повторный вход после открытия базы заново.

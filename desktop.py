@@ -62,12 +62,16 @@ class Window(QWidget):
         for w in controls: layout.addWidget(w)
         self.layout_.addWidget(holder)
 
+    def auth_page(self,page):
+        self.page=page
+        self.render()
+
     def render(self):
         while self.layout_.count():
             old=self.layout_.takeAt(0).widget()
             old.hide()
             old.deleteLater()
-        welcome=self.page=='Вход'
+        welcome=self.page in ('Вход','Регистрация')
         role='' if welcome else self.data['user']['role']
         self.layout_.addWidget(QLabel('SwitchLab     /     Компоненты клавиатур' if welcome else
             'SwitchLab     /     '+role+'     ·     '+self.data['user']['login'],objectName='brand'))
@@ -75,12 +79,23 @@ class Window(QWidget):
             self.data.get('message') or 'Сервер подключён     •     '+self.url+'     •     SQLite',objectName='notice')
         self.layout_.addWidget(self.notice)
         if welcome:
-            self.layout_.addWidget(QLabel('Вход в магазин',objectName='title'))
+            signup=self.page=='Регистрация'
+            self.layout_.addWidget(QLabel('Регистрация покупателя' if signup else 'Вход в магазин',objectName='title'))
             self.login=QLineEdit(placeholderText='Логин')
             self.pwd=QLineEdit(placeholderText='Пароль')
             self.pwd.setEchoMode(QLineEdit.Password)
-            self.row(self.login,self.pwd,button('Войти',lambda:self.request('login',
-                dict(login=self.login.text(),password=self.pwd.text()),'Каталог'),True))
+            if signup:
+                self.notice.setText('Логин от 3 до 30 символов без пробелов. Пароль от 8 до 128 символов.')
+                self.repeat=QLineEdit(placeholderText='Повторите пароль')
+                self.repeat.setEchoMode(QLineEdit.Password)
+                self.row(self.login,self.pwd,self.repeat)
+                self.row(button('Вернуться ко входу',lambda:self.auth_page('Вход')),
+                         button('Создать аккаунт',lambda:self.request('register',
+                            dict(login=self.login.text(),password=self.pwd.text(),confirm=self.repeat.text()),'Каталог'),True))
+            else:
+                self.row(self.login,self.pwd,button('Войти',lambda:self.request('login',
+                    dict(login=self.login.text(),password=self.pwd.text()),'Каталог'),True),
+                    button('Регистрация',lambda:self.auth_page('Регистрация')))
             self.layout_.addWidget(QWidget(),1)
             return
         self.row(*[button(t,lambda t=t:self.request('state',page=t),t==self.page)

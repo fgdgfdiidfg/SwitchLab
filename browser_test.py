@@ -24,6 +24,10 @@ with sync_playwright() as pw:
  def shot(s):
   p.wait_for_timeout(300)
   p.screenshot(path='docs/browser/'+s+'.png')
+ click('Регистрация')
+ fill('login','demo_user');fill('password','sample123');fill('confirm','sample123')
+ click('Создать аккаунт');p.wait_for_selector('.card');shot('19-register')
+ click('Выйти');login('demo_user','sample123');click('Выйти')
  login('oleg','wrong');p.wait_for_selector('.error');shot('01-login')
  login('oleg');p.wait_for_selector('.card');shot('02-products')
  p.fill('.controls input','kumo')

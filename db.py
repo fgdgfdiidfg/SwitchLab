@@ -18,7 +18,25 @@ def password(text, salt=None):
     return salt + ':' + digest.hex()
 
 
+def register(db, login, text, confirm):
+    login = login.strip().lower()
+    if not (3 <= len(login) <= 30 and all(c.isalnum() or c in '_-' for c in login)):
+        raise ValueError('Логин должен содержать от 3 до 30 букв, цифр, дефисов или знаков подчёркивания')
+    if not isinstance(text,str) or not 8 <= len(text) <= 128 or not text.strip():
+        raise ValueError('Введите пароль длиной от 8 до 128 символов')
+    if text != confirm:
+        raise ValueError('Пароли не совпадают')
+    # Роль назначает сервер. Уникальность логина гарантирует SQLite.
+    row = db.execute("""INSERT INTO users(login,password,role_id)
+        VALUES(?,?,(SELECT id FROM roles WHERE name='Покупатель'))
+        ON CONFLICT(login) DO NOTHING""", (login,password(text)))
+    if not row.rowcount:
+        raise ValueError('Этот логин уже занят')
+    return row.lastrowid
+
+
 def authenticate(db, login, text):
+    login = login.strip().lower()
     u = db.execute("SELECT * FROM users WHERE login=?", (login,)).fetchone()
     if u and hmac.compare_digest(u['password'], password(text, u['password'].split(':')[0])):
         return u['id']

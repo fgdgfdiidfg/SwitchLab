@@ -26,7 +26,11 @@ class HttpTest(unittest.TestCase):
                     with self.assertRaises(HTTPError) as err:
                         post('login',login='oleg',password='wrong')
                     self.assertEqual(err.exception.code,400)
-                    post('login',login='oleg',password='oleg123')
+                    new=post('register',login='Demo',password='test-123',confirm='test-123',role='Администратор')
+                    self.assertEqual(new['user']['role'],'Покупатель')
+                    self.assertEqual((new['orders'],new['cart']),([],[]))
+                    post('logout')
+                    post('login',login='DEMO',password='test-123')
                     with self.assertRaises(HTTPError) as err:
                         post('save',name='Test')
                     self.assertEqual(err.exception.code,403)
