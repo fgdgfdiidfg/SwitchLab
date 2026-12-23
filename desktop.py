@@ -3,7 +3,7 @@ import json, sys
 from urllib.request import build_opener, HTTPCookieProcessor, Request, ProxyHandler
 from urllib.error import HTTPError, URLError
 from PyQt5.QtWidgets import (QApplication, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
-    QPushButton, QComboBox, QLineEdit, QTableWidget, QTableWidgetItem, QMessageBox,
+    QPushButton, QInputDialog, QComboBox, QLineEdit, QTableWidget, QTableWidgetItem, QMessageBox,
     QHeaderView, QAbstractItemView)
 from PyQt5.QtCore import Qt
 
@@ -45,6 +45,8 @@ class Window(QWidget):
         try:
             with self.client.open(req,timeout=5) as response:
                 self.data=json.load(response)
+            if path=='reference':
+                return True
             if page: self.page=page
             self.render()
         except HTTPError as e:
@@ -119,6 +121,11 @@ class Window(QWidget):
             self.grid(['№','Клиент','Состав заказа','Итого, ₽','Статус'],rows,2)
             if role!='Покупатель':
                 self.row(*[button(s,lambda s=s:self.status(s)) for s in ['В сборке','Выдан','Отменён']])
+            else:
+                self.cancel=button('Отменить заказ',lambda:self.status('Отменён'))
+                self.layout_.addWidget(self.cancel)
+                self.table.itemSelectionChanged.connect(self.cancel_access)
+                self.cancel_access()
         self.layout_.addWidget(self.table,1)
         if self.page=='Каталог':
             self.row(button('Добавить выделенный товар в корзину',lambda:self.request('cart',
@@ -127,6 +134,37 @@ class Window(QWidget):
                 self.fields=[QLineEdit(placeholderText=k) for k in ['Артикул','Название','Цена','Остаток']]
                 self.row(*self.fields,button('Загрузить строку',self.load),button('Сохранить',self.save,True))
                 self.edited={}
+                self.refs={}
+                controls=[]
+                for kind,label in [('brands','Бренд'),('categories','Категория')]:
+                    box=QComboBox()
+                    self.refs[kind]=box
+                    for r in self.data[kind]: box.addItem(r['name'],r['id'])
+                    controls.extend([QLabel(label),box,button('＋',lambda k=kind:self.add_ref(k))])
+                self.row(*controls,button('Удалить товар',self.remove_item))
+
+    def cancel_access(self):
+        idx=self.table.currentRow()
+        self.cancel.setEnabled(idx>=0 and self.data['orders'][idx]['status']=='Новый')
+
+    def add_ref(self,kind):
+        title='Новый бренд' if kind=='brands' else 'Новая категория'
+        name,ok=QInputDialog.getText(self,title,'Название')
+        if not ok: return
+        name=' '.join(name.split())
+        if self.request('reference',dict(kind=kind,name=name)):
+            box=self.refs[kind]
+            box.clear()
+            for r in self.data[kind]:box.addItem(r['name'],r['id'])
+            box.setCurrentText(name)
+            if kind=='categories':self.cat.addItem(name,box.currentData())
+            self.notice.setText('Добавлено: '+name)
+
+    def remove_item(self):
+        if self.table.currentRow()<0:return
+        p=self.visible[self.table.currentRow()]
+        if QMessageBox.question(self,'Удаление',f"Удалить {p['name']} из каталога и корзин? Артикул останется занят.")==QMessageBox.Yes:
+            self.request('archive',dict(id=p['id']))
 
     def grid(self,columns,rows,wide):
         self.table.setColumnCount(len(columns))
@@ -154,12 +192,15 @@ class Window(QWidget):
     def load(self):
         if not self.visible:return
         self.edited=self.visible[self.table.currentRow()].copy()
+        for key,col in [('brands','brand_id'),('categories','category_id')]:
+            box=self.refs[key]
+            box.setCurrentIndex(box.findData(self.edited[col]))
         for w,k in zip(self.fields,['sku','name','price','stock']):w.setText(str(self.edited[k]))
 
     def save(self):
         sku,name,price,stock=[w.text() for w in self.fields]
         try:
-            p=self.edited or dict(category_id=self.cat.currentData() or 1,brand_id=1)
+            p=dict(self.edited,category_id=self.refs['categories'].currentData(),brand_id=self.refs['brands'].currentData())
             self.request('save',dict(p,sku=sku,name=name,price=int(price),stock=int(stock)))
         except ValueError:self.notice.setText('Цена и остаток должны быть целыми числами')
 

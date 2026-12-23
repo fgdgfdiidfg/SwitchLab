@@ -53,3 +53,10 @@ dialog::backdrop{background:#0e172868}
 .error{padding:12px;border-radius:8px;background:#ffebe6;color:#a83217}
 @media(max-width:930px){.grid{grid-template-columns:repeat(2,1fr)}.bar,.row,nav{flex-wrap:wrap}.bar{padding:18px 0}.login{display:block}.hero svg{display:none}.hero h1{font-size:30px}}
 @media(max-width:570px){.grid{grid-template-columns:1fr}.login form,.hero{padding:22px}nav{gap:0}button{padding:10px}.controls>*{width:100%}h1{font-size:28px}}
+.tools{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tools button{flex:1;padding:10px 5px;font-size:14px}
+.danger{color:#ac341f}
+form .plus{margin:0;width:44px;flex:none;font-size:20px;padding:8px;background:#eef2f6}
+form .step select,.row>div{min-width:0}
+#reference{max-width:350px}
+.card h2,.card small,.panel{overflow-wrap:anywhere}

@@ -36,7 +36,7 @@ class ShopTests(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 shop.action(self.c,uid,'save',{})
         with self.assertRaises(PermissionError):
-            shop.action(self.c,1,'status',{})
+            shop.action(self.c,1,'status',dict(id=104,status='Отменён'))
 
     def test_order_cancel(self):
         shop.change_cart(self.c,1,1,1)
@@ -58,3 +58,49 @@ class ShopTests(unittest.TestCase):
         self.c.execute('ROLLBACK TO checkout')
         s=shop.state(self.c,1)
         self.assertEqual((len(s['orders']),len(s['cart']),s['products'][0]['stock']),(2,2,12))
+
+    def test_admin_references(self):
+        for kind in ['brands','categories']:
+            for uid in (1,3):
+                with self.assertRaises(PermissionError):
+                    shop.action(self.c,uid,'reference',dict(kind=kind,name='Новая марка'))
+            shop.action(self.c,4,'reference',dict(kind=kind,name=' Новая   марка '))
+            self.assertEqual(shop.state(self.c,4)[kind][-1]['name'],'Новая марка')
+            for bad in [' ', 'НОВАЯ марка', 'x'*41]:
+                with self.assertRaises(ValueError):
+                    shop.add_reference(self.c,kind,bad)
+        s=shop.state(self.c,4)
+        product=dict(sku='T1',name='Test',price=900,stock=5,category_id=s['categories'][-1]['id'],
+                     brand_id=s['brands'][-1]['id'])
+        shop.action(self.c,4,'save',product)
+        self.assertEqual(shop.state(self.c,4)['products'][-1]['brand_id'],product['brand_id'])
+        shop.action(self.c,4,'save',dict(product,id=1,sku='SW01'))
+        self.assertEqual(shop.state(self.c,4)['products'][0]['category_id'],product['category_id'])
+
+    def test_customer_cancel(self):
+        for bad in [dict(id=104,status='Отменён'),dict(id=103,status='Отменён'),dict(id=101,status='Отменён')]:
+            with self.assertRaises(PermissionError):
+                shop.action(self.c,1,'status',bad)
+        shop.change_cart(self.c,1,1,1)
+        oid=shop.checkout(self.c,1)
+        with self.assertRaises(PermissionError):
+            shop.action(self.c,1,'status',dict(id=oid,status='В сборке'))
+        shop.action(self.c,1,'status',dict(id=oid,status='Отменён'))
+        with self.assertRaises(PermissionError):
+            shop.action(self.c,1,'status',dict(id=oid,status='Отменён'))
+        self.assertEqual(shop.state(self.c,1)['products'][0]['stock'],12)
+
+    def test_archive(self):
+        old=shop.state(self.c,1)['orders']
+        for uid in [1,4]:
+            shop.action(self.c,uid,'cart',dict(id=1,delta=1))
+            self.assertEqual(len(shop.state(self.c,uid)['cart']),1)
+        with self.assertRaises(PermissionError):
+            shop.action(self.c,3,'archive',dict(id=1))
+        shop.action(self.c,4,'archive',dict(id=1))
+        self.assertEqual(shop.state(self.c,1)['orders'],old)
+        for uid in [1,4]:
+            self.assertFalse(shop.state(self.c,uid)['cart'])
+            with self.assertRaises(ValueError):
+                shop.change_cart(self.c,uid,1,1)
+        self.assertNotIn(1,[p['id'] for p in shop.state(self.c,4)['products']])

@@ -21,14 +21,17 @@
 
 Проверка test_http.py отдельно выполняет вход, проверяет запрет записи для покупателя, оформляет заказ и проверяет выход через API.
 ~~~
-test_purchase (test_http.HttpTest.test_purchase) ... 127.0.0.1 - - [23/Dec/2026 13:28:18] "POST /login HTTP/1.1" 400 -
-127.0.0.1 - - [23/Dec/2026 13:28:18] "POST /login HTTP/1.1" 200 -
-127.0.0.1 - - [23/Dec/2026 13:28:18] "POST /save HTTP/1.1" 403 -
-127.0.0.1 - - [23/Dec/2026 13:28:18] "POST /cart HTTP/1.1" 200 -
-127.0.0.1 - - [23/Dec/2026 13:28:18] "POST /buy HTTP/1.1" 200 -
-127.0.0.1 - - [23/Dec/2026 13:28:18] "POST /logout HTTP/1.1" 200 -
-127.0.0.1 - - [23/Dec/2026 13:28:18] "POST /state HTTP/1.1" 401 -
+test_purchase (test_http.HttpTest.test_purchase) ... 127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /login HTTP/1.1" 400 -
+127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /login HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /save HTTP/1.1" 403 -
+127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /cart HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /buy HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /logout HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 16:29:40] "POST /state HTTP/1.1" 401 -
 ok
+test_admin_references (test_shop.ShopTests.test_admin_references) ... ok
+test_archive (test_shop.ShopTests.test_archive) ... ok
+test_customer_cancel (test_shop.ShopTests.test_customer_cancel) ... ok
 test_login (test_shop.ShopTests.test_login) ... ok
 test_migration (test_shop.ShopTests.test_migration) ... ok
 test_order_cancel (test_shop.ShopTests.test_order_cancel) ... ok
@@ -37,7 +40,17 @@ test_rollback (test_shop.ShopTests.test_rollback) ... ok
 test_stock (test_shop.ShopTests.test_stock) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 2.205s
+Ran 10 tests in 2.373s
 
 OK
 ~~~
+
+## Дополнительные сценарии
+
+| Действие | Результат |
+|---|---|
+| Создать Helix и Кабели, сохранить CB01, открыть редактирование | Оба значения выбраны, цена 1890 ₽ (13–14) |
+| Добавить CB01 в корзину администратора, затем удалить из каталога | Товар появился в корзине и снят с продажи (15–16) |
+| Оформить заказ №106 и отменить под тем же покупателем | Статус изменился с «Новый» на «Отменён» (17–18) |
+
+Снимки сделаны в клиенте PyQt5. Для браузера предусмотрен отдельный сценарий browser_test.py.

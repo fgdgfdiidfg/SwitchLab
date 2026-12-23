@@ -27,6 +27,10 @@ def authenticate(db, login, text):
 
 def migrate(db):
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='users'").fetchone():
+        # Обновляем старую базу без повторного импорта заказов.
+        if 'archived' not in {r[1] for r in db.execute("PRAGMA table_info(products)")}:
+            db.execute("ALTER TABLE products ADD COLUMN archived INTEGER NOT NULL DEFAULT 0 CHECK(archived IN (0,1))")
+            db.commit()
         return
     db.executescript("BEGIN;\n" + (ROOT/'schema.sql').read_text(encoding='utf8'))
     for login, role in [('oleg','Покупатель'), ('anna','Покупатель'),

@@ -1,3 +1,4 @@
+const refBox=document.querySelector('#reference')
 const $ = s => document.querySelector(s)
 const main=$('main'), modal=$('dialog')
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -16,17 +17,27 @@ async function api(path,body={}){
     const res=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
     const result=await res.json()
     if(res.status===401 || path==='logout'){
-      modal.close(); page='catalog'; query=category=sort=''
+      refBox.close(); modal.close(); page='catalog'; query=category=sort=''
       return login()
     }
     if(!res.ok) throw Error(result.error)
     data=result
+    if(path==='reference'){
+      const key=body.kind==='brands'?'brand_id':'category_id'
+      const list=data[body.kind]
+      const created=list.find(v=>v.name===body.name)
+      modal.querySelector('[name='+key+']').innerHTML=options(list,created.id)
+      refBox.close()
+      catalog()
+      return
+    }
+    if(path==='save') query=category=''
     modal.close()
     if(path==='buy') page='orders'
     show()
     if(data.message) notify(data.message)
   }catch(e){
-    const error=modal.open?$('dialog .error'):$('main .error')
+    const error=refBox.open?$('#reference .error'):modal.open?modal.querySelector('.error'):$('main .error')
     const text=e instanceof TypeError?'Нет связи с сервером':e.message
     if(error) error.textContent=text
     else notify(text)
@@ -91,19 +102,41 @@ function cards(){
     (p.name+' '+brand(p)+' '+p.sku).toLowerCase().includes(query.trim().toLowerCase()))
   if(sort) list.sort((a,b)=>(a.price-b.price)*(sort==='asc'?1:-1))
   $('.grid').innerHTML=list.map(p=>`<article class="card">${art(p.id,p.category_id)}<span class="tag">${esc(p.sku)}</span>
-    <div class="info"><small>${brand(p)} · ${find(data.categories,p.category_id).name}</small>
+    <div class="info"><small>${esc(brand(p))} · ${esc(find(data.categories,p.category_id).name)}</small>
     <h2>${esc(p.name)}</h2><div class="stock">На складе · ${p.stock} шт.</div>
-    <div class="row"><span class="price">${money(p.price)}</span>${data.user.role==='Администратор'?`<button onclick="edit(${p.id})">Изменить</button>`:
-    `<button class="dark" ${p.stock?'':'disabled'} onclick="add(${p.id},1)">В корзину</button>`}</div></div></article>`).join('')||'Ничего не найдено'
+    <div class="row"><span class="price">${money(p.price)}</span>
+      <button class="dark" ${p.stock?'':'disabled'} onclick="add(${p.id},1)">В корзину</button></div>
+    ${data.user.role==='Администратор'?`<div class="tools"><button onclick="edit(${p.id})">Изменить</button>
+      <button class="danger" onclick="removeProduct(${p.id})">Удалить</button></div>`:''}</div></article>`).join('')||'Ничего не найдено'
 }
 const add=(id,delta)=>api('cart',{id,delta})
+function removeProduct(id){
+  const p=find(data.products,id)
+  if(confirm('Удалить «'+p.name+'» из каталога и всех корзин? История заказов сохранится. Артикул останется занят.'))
+    api('archive',{id})
+}
+function newReference(kind){
+  const brand=kind==='brands'
+  refBox.innerHTML=`<form><h2>${brand?'Новый бренд':'Новая категория'}</h2>
+    <label for="refName">Название</label><input id="refName" maxlength="40" required autofocus>
+    <p class="error"></p><div class="step"><button type="button" onclick="refBox.close()">Отмена</button>
+    <button class="dark">Добавить</button></div></form>`
+  refBox.querySelector('form').onsubmit=async e=>{
+    e.preventDefault()
+    const btn=e.target.querySelector('.dark')
+    btn.disabled=true
+    await api('reference',{kind,name:$('#refName').value.trim().replace(/\s+/g,' ')})
+    btn.disabled=false
+  }
+  refBox.showModal()
+}
 function edit(id){
   const p=find(data.products,id)||{}
   modal.innerHTML=`<form><div class="row"><h2>${id?'Изменить товар':'Новый товар'}</h2><button type="button" style="width:auto;margin:0" onclick="modal.close()">×</button></div>
     <label>Название</label><input required name="name" maxlength="50" value="${esc(p.name||'')}">
     <label>Артикул</label><input required name="sku" maxlength="16" value="${esc(p.sku||'')}">
-    <label>Бренд</label><select name="brand_id">${options(data.brands,p.brand_id)}</select>
-    <label>Категория</label><select name="category_id">${options(data.categories,p.category_id)}</select>
+    <label>Бренд</label><div class="step"><select name="brand_id">${options(data.brands,p.brand_id)}</select><button class="plus" type="button" aria-label="Добавить бренд" title="Добавить бренд" onclick="newReference('brands')">＋</button></div>
+    <label>Категория</label><div class="step"><select name="category_id">${options(data.categories,p.category_id)}</select><button class="plus" type="button" aria-label="Добавить категорию" title="Добавить категорию" onclick="newReference('categories')">＋</button></div>
     <div class="row"><div><label>Цена, ₽</label><input type="number" required name="price" value="${p.price??''}"></div>
     <div><label>Остаток</label><input type="number" required name="stock" value="${p.stock??''}"></div></div>
     <p class="error"></p><button class="dark">Сохранить</button></form>`
@@ -137,6 +170,6 @@ function orders(){
     <div class="row line"><h2>№ ${o.id} · ${esc(o.login)}</h2><span class="muted">${o.created.slice(0,10)}</span><span class="badge" data-state="${o.status}">${o.status}</span></div>
     ${o.items.map(i=>`<p class="row">${esc(i.name)} × ${i.qty}<span>${money(i.price*i.qty)}</span></p>`).join('')}
     <div class="row"><b class="price">Итого · ${money(o.items.reduce((n,i)=>n+i.qty*i.price,0))}</b><div class="step">
-    ${data.user.role==='Покупатель'?'':(data.steps[o.status]||[]).map(s=>`<button onclick="update(${o.id},'${s}')">${s==='Отменён'?'Отменить':s==='Выдан'?'Выдать':'Взять в сборку'}</button>`).join('')}</div></div></section>`).join('')
+    ${(data.user.role==='Покупатель'?(o.status==='Новый'?['Отменён']:[]):(data.steps[o.status]||[])).map(s=>`<button onclick="update(${o.id},'${s}')">${s==='Отменён'?'Отменить':s==='Выдан'?'Выдать':'Взять в сборку'}</button>`).join('')}</div></div></section>`).join('')
 }
 api('state')
