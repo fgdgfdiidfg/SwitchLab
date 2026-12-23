@@ -80,7 +80,7 @@ function login(signup=false){
     ${signup?`<small>От 8 до 128 символов</small>
       <label for="repeat">Повторите пароль</label><input id="repeat" name="confirm" type="password" required autocomplete="new-password">`:''}
     <p class="error" role="alert"></p><button class="dark" type="submit">${signup?'Создать аккаунт':'Войти'}</button>
-    <button class="quiet" type="button" onclick="login(${!signup})">${signup?'Вернуться ко входу':'Регистрация'}</button>
+    <button class="quiet" type="button" onclick="window.login(${!signup})">${signup?'Вернуться ко входу':'Регистрация'}</button>
     </form></div>`
   $('form').onsubmit=async e=>{
     e.preventDefault()
